@@ -109,8 +109,8 @@ All six share `styles.css` and `app.js` — downloaded and cached once across th
 | `index.html` | Full-height hero, award band, studio intro, proof band, four-service snapshot, eight featured photos, booking teaser |
 | `services.html` | Full service list, where-she-works split, booking policy, pricing note |
 | `about.html` | Miriam's story, the award, reach, six photos, how she works |
-| `gallery.html` | All 33 photos, grid + fullscreen lightbox |
-| `films.html` | 7 reels in a grid, sound toggle + fullscreen per card |
+| `gallery.html` | All 33 photos, masonry grid + fullscreen lightbox |
+| `films.html` | 7 reels in a masonry grid, sound toggle + fullscreen per card |
 | `contact.html` | **The booking wizard**, studio details, live Google Maps embed |
 
 No `book.html` — the wizard lives at the top of `contact.html` so booking, map, hours and
@@ -130,8 +130,10 @@ only, 50% deposit to confirm, no refunds, available to travel.
 
 ### Photos — 33, all from her Instagram
 
-Each has a full-size (1200px) and thumbnail (`-sm`, 520px) variant, plus a written title and
-caption used by the lightbox. Grouped by slug prefix:
+Each ships as WebP with a JPEG fallback at three sizes — `-sm` (440px) and `-md` (860px)
+for the masonry grid via `srcset`, plus a 1400px version for the lightbox. Every photo also
+has a written title and caption used by the lightbox. The 33-photo gallery transfers roughly
+740KB of imagery. Grouped by slug prefix:
 
 - `bridal-*` (8) — veil/crystal bride (**the hero image**), beaded ivory, pearl-pinned,
   tulle at window, high-neck lace, bouquet, tulle on bed, outdoor gown
@@ -214,7 +216,8 @@ Each of these is also commented in the code at the point it matters.
 ├── styles.css          shared, all six pages
 ├── app.js              shared, all six pages
 ├── og-image.jpg        1200×630 brand card
-├── images/             68 photos (full + -sm), 7 posters, logo, 2 favicons
+├── images/             34 photos × 6 variants (webp+jpg at sm/md/full),
+│                        7 video posters (jpg+webp), logo, 2 favicons
 └── videos/             7 compressed reels
 ```
 
@@ -229,7 +232,8 @@ to GitHub Pages.
 - Scroll reveal via IntersectionObserver. **Uses `threshold: 0`, deliberately:** the gallery
   grid is taller than the viewport, and any ratio above 0 can never be satisfied by an
   element that big — it silently left the whole gallery invisible. Don't reintroduce a ratio.
-- Photo lightbox — prev/next, counter, title + caption, Esc, backdrop click, focus return
+- Photo lightbox — prev/next, counter, title + caption, Esc, backdrop click, focus return.
+  Serves WebP where the browser supports it, JPEG where it doesn't.
 - Films — muted autoplay on scroll into view, per-card sound toggle, per-card fullscreen,
   and only one reel may have sound at a time
 - The booking wizard (below)
@@ -280,6 +284,23 @@ colours over a dark image, and the scroll-reveal threshold bug described above.
 
 **The Google Maps embed cannot render over `file://`** — it only appears once served. Confirm
 it on the live URL.
+
+### The masonry grids
+
+Home, about, gallery and films use a CSS multi-column masonry (`column-count`): two columns
+on mobile, three on tablet, four on desktop. CSS grid can't do this yet — `grid-template-rows:
+masonry` isn't broadly supported — and multi-column is the robust, JS-free way to get it.
+
+**One thing to know before editing it.** Her photos are almost all 3:4 (26 of them) or 4:5
+(7), a spread of only about 6% in height. Natural aspect ratios alone therefore produced
+columns that stayed locked in rows — visually identical to a plain grid. So each tile gets a
+shape class `r0`–`r4` on a five-step rhythm (3:4, 1:1, 4:5, 2:3, 3:4). Five doesn't divide
+evenly into the per-column count, so adjacent columns start on different steps and stay out
+of phase down the page. Crops are anchored at `object-position: 50% 26%` because faces sit
+in the upper half of a portrait — a square crop takes it off the bottom, never the face.
+
+If you swap in photos with genuinely varied proportions, you can drop the shape classes and
+let the natural ratios do the work.
 
 ---
 
