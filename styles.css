@@ -244,12 +244,36 @@ main > .section:first-child{padding-top:clamp(1.6rem,4vw,2.6rem)}
 .dark .svc li::marker{color:var(--gold)}
 
 /* ---------- Photo grid + lightbox ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(.5rem,1.2vw,1rem)}
-.tile{
-  position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--cream);
-  border:0;padding:0;display:block;width:100%;cursor:zoom-in;
+/* Masonry via multi-column: photos keep their real proportions and the columns
+   fill independently, so cards stagger instead of locking into rows. CSS grid
+   can't do this without `masonry`, which isn't broadly supported yet. */
+.grid{
+  column-count:4;column-gap:clamp(.5rem,1.2vw,1rem);
 }
-.tile img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),filter .5s}
+@media(max-width:1000px){.grid{column-count:3}}
+@media(max-width:600px){.grid{column-count:2;column-gap:.5rem}}
+
+.tile{
+  position:relative;overflow:hidden;background:var(--cream);
+  border:0;padding:0;display:block;width:100%;cursor:zoom-in;
+  break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;
+  margin:0 0 clamp(.5rem,1.2vw,1rem);border-radius:2px;
+}
+@media(max-width:600px){.tile{margin-bottom:.5rem}}
+.tile picture{display:block;height:100%}
+
+/* Staggered heights. Faces sit in the upper half of a portrait, so every crop is
+   anchored above centre - a square crop takes it off the bottom, never the face. */
+.tile.r0,.tile.r4{aspect-ratio:3/4}
+.tile.r1{aspect-ratio:1/1}
+.tile.r2{aspect-ratio:4/5}
+.tile.r3{aspect-ratio:2/3}
+.tile.r0 img,.tile.r1 img,.tile.r2 img,.tile.r3 img,.tile.r4 img{
+  height:100%;object-fit:cover;object-position:50% 26%;
+}
+/* height:auto keeps the natural ratio; the width/height attributes on the img
+   reserve the right box before the file lands. */
+.tile img{width:100%;height:auto;display:block;transition:transform .8s var(--ease),filter .5s}
 .tile:hover img,.tile:focus-visible img{transform:scale(1.055)}
 .tile figcaption{
   position:absolute;left:0;right:0;bottom:0;padding:1.6rem .9rem .8rem;text-align:left;
@@ -280,9 +304,18 @@ main > .section:first-child{padding-top:clamp(1.6rem,4vw,2.6rem)}
 .lb-nav.next{right:clamp(.3rem,1.5vw,1.4rem)}
 
 /* ---------- Films grid ---------- */
-.films{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));gap:clamp(.7rem,1.4vw,1.15rem)}
-.film{position:relative;aspect-ratio:9/16;overflow:hidden;background:var(--ink-2);border-radius:2px}
-.film video{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+/* Same column system as the photo grid, so films and gallery read as one family.
+   The reels are all 9:16, so they tile evenly rather than staggering. */
+.films{column-count:4;column-gap:clamp(.7rem,1.4vw,1.15rem)}
+@media(max-width:1000px){.films{column-count:3}}
+@media(max-width:600px){.films{column-count:2;column-gap:.5rem}}
+.film{
+  position:relative;overflow:hidden;background:var(--ink-2);border-radius:2px;
+  break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;
+  margin:0 0 clamp(.7rem,1.4vw,1.15rem);
+}
+@media(max-width:600px){.film{margin-bottom:.5rem}}
+.film video{width:100%;height:auto;display:block;cursor:zoom-in}
 .film-views{
   position:absolute;top:.7rem;left:.7rem;z-index:3;
   background:rgba(11,10,10,.72);color:var(--gold);

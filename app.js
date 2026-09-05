@@ -72,11 +72,21 @@
         counter = lb.querySelector('.lb-count'),
         idx = 0, opener = null;
 
+    /* One-off WebP check so the lightbox can serve the lighter file where it's
+       supported and fall back to JPEG where it isn't. */
+    var canWebp = (function () {
+      try {
+        var c = document.createElement('canvas');
+        return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+      } catch (e) { return false; }
+    })();
+
     var show = function (i) {
       idx = (i + tiles.length) % tiles.length;
       var t = tiles[idx];
       img.classList.remove('ready');
-      var full = t.getAttribute('data-full'), title = t.getAttribute('data-title') || '', detail = t.getAttribute('data-detail') || '';
+      var full = (canWebp && t.getAttribute('data-webp')) || t.getAttribute('data-full');
+      var title = t.getAttribute('data-title') || '', detail = t.getAttribute('data-detail') || '';
       var pre = new Image();
       pre.onload = function () { img.src = full; img.alt = title; img.classList.add('ready'); };
       pre.src = full;
